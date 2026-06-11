@@ -17,7 +17,7 @@ const JWT_SECRET = 'pawmatch_secret_mca_2024';
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, '../frontend/public')));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // ============================================================
 //  MIDDLEWARE
@@ -379,7 +379,7 @@ app.get('/api/admin/users', auth, adminOnly, (req, res) => {
 //  SERVE FRONTEND (catch-all)
 // ============================================================
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/public/index.html'));
+  res.sendFile(path.join(__dirname, 'public/index.html'));
 });
 
 // ============================================================
