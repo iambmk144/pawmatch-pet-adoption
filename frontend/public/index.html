@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PawMatch — AI Pet Adoption</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ============================================================
+   GLOBAL RESET & VARIABLES
+============================================================ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --or:#e8631a; --orl:#fff3eb; --or2:#d45712;
+  --gr:#2d6a4f; --grl:#e8f5ee;
+  --bg:#faf8f5; --card:#fff;
+  --bdr:#ebebeb; --muted:#7a7a7a;
+  --blue:#1a56db; --bluel:#e8f0fe;
+  --red:#c0392b; --redl:#fdecea;
+  --gold:#b7860b; --goldl:#fef9e7;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:#2a2a2a;min-height:100vh}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+input,select,textarea{font-family:'DM Sans',sans-serif}
+a{text-decoration:none;color:inherit}
+
+/* ============================================================
+   PAGES
+============================================================ */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+.container{max-width:900px;margin:0 auto;padding:0 20px 60px}
+.wide{max-width:1100px;margin:0 auto;padding:0 20px 60px}
+
+/* ============================================================
+   NAVBAR
+============================================================ */
+.navbar{background:#fff;border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:50;padding:0 24px}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px}
+.nav-logo{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+.nav-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nav-btn{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;border:none;background:transparent;color:var(--muted);transition:.15s}
+.nav-btn:hover{background:var(--bg);color:#1a1a1a}
+.nav-btn.active-link{color:var(--or);background:var(--orl)}
+.nav-btn.primary{background:var(--or);color:#fff}
+.nav-btn.primary:hover{background:var(--or2)}
+.avatar-sm{width:30px;height:30px;border-radius:50%;background:var(--orl);color:var(--or);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}
+
+/* ============================================================
+   AUTH PAGES
+============================================================ */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#faf8f5 60%,#fff3eb)}
+.auth-card{background:#fff;border:1px solid var(--bdr);border-radius:24px;padding:36px;width:100%;max-width:460px}
+.auth-logo{text-align:center;margin-bottom:24px}
+.auth-logo .big-emoji{font-size:40px}
+.auth-logo h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:600;margin:8px 0 4px}
+.auth-logo p{font-size:13px;color:var(--muted)}
+
+/* ============================================================
+   FORM ELEMENTS
+============================================================ */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:#555;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 13px;border:1.5px solid var(--bdr);border-radius:10px;font-size:14px;color:#1a1a1a;background:#fff;outline:none;transition:border .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--or)}
+.field textarea{resize:vertical;min-height:80px;line-height:1.5}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* Segment buttons */
+.seg-wrap{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+.seg-btn{padding:7px 13px;border:1.5px solid var(--bdr);border-radius:8px;font-size:13px;font-weight:500;background:#fff;color:#555;cursor:pointer;transition:.15s}
+.seg-btn:hover{border-color:var(--or);color:var(--or)}
+.seg-btn.on{border-color:var(--or);background:var(--orl);color:var(--or)}
+
+/* Alert boxes */
+.err{background:var(--redl);color:var(--red);border:1px solid #f5c6c6;border-radius:8px;padding:10px 13px;font-size:13px;margin-bottom:14px;display:none}
+.err.show{display:block}
+.succ{background:var(--grl);color:var(--gr);border:1px solid #b7dfc7;border-radius:8px;padding:10px 13px;font-size:13px;margin-bottom:14px;display:none}
+.succ.show{display:block}
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 20px;border-radius:10px;font-size:14px;font-weight:500;border:none;cursor:pointer;transition:.2s;text-align:center}
+.btn-primary{background:var(--or);color:#fff}.btn-primary:hover{background:var(--or2);transform:translateY(-1px)}
+.btn-green{background:var(--gr);color:#fff}.btn-green:hover{background:#1e4e39}
+.btn-outline{background:#fff;color:#1a1a1a;border:1.5px solid var(--bdr)}.btn-outline:hover{border-color:var(--or);color:var(--or)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#a93226}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:8px}
+.btn-full{width:100%}
+.btn:disabled{opacity:.5;cursor:default;transform:none!important}
+
+/* ============================================================
+   PAGE HEADERS
+============================================================ */
+.page-hdr{padding:28px 0 18px;border-bottom:1px solid var(--bdr);margin-bottom:24px}
+.badge-pill{display:inline-block;background:var(--orl);color:var(--or);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:10px}
+.badge-admin{background:#ede8ff;color:#5b3fc8}
+.page-hdr h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:600;margin-bottom:4px}
+.page-hdr p{font-size:14px;color:var(--muted);font-weight:300}
+
+/* ============================================================
+   CARDS
+============================================================ */
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:18px;padding:22px}
+.card+.card{margin-top:14px}
+
+/* Stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:26px}
+.stat-card{background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:16px 18px}
+.stat-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.stat-val{font-size:26px;font-weight:600;color:#1a1a1a;line-height:1}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* ============================================================
+   PET CARDS
+============================================================ */
+.pets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px}
+.pet-card{background:#fff;border:1px solid var(--bdr);border-radius:18px;overflow:hidden;cursor:pointer;transition:.2s;position:relative}
+.pet-card:hover{border-color:var(--or);box-shadow:0 6px 24px rgba(232,99,26,.1);transform:translateY(-2px)}
+.pet-avatar-lg{height:130px;display:flex;align-items:center;justify-content:center;font-size:62px}
+.pet-body{padding:14px 16px}
+.pet-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:500;margin-bottom:2px}
+.pet-breed{font-size:12px;color:var(--muted);margin-bottom:9px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;border:1px solid var(--bdr);color:#555;background:#fafafa}
+.tag.v{background:var(--grl);color:var(--gr);border-color:#b7dfc7}
+.tag.av{background:var(--bluel);color:var(--blue);border-color:#bad1fb}
+.tag.na{background:#f5f5f5;color:#999;border-color:#e0e0e0}
+
+/* Score badge (top-right of pet card) */
+.score-badge{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2.5px solid;font-weight:600}
+.score-badge .sn{font-size:15px;line-height:1}
+.score-badge .sl{font-size:7px;letter-spacing:.3px;margin-top:1px}
+.sh{border-color:var(--gr);color:var(--gr);background:var(--grl)}
+.sm2{border-color:var(--or);color:var(--or);background:var(--orl)}
+.sl2{border-color:#aaa;color:#777;background:#f5f5f5}
+
+/* Fav button */
+.fav-btn{position:absolute;top:9px;left:9px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;transition:.15s;z-index:1}
+.fav-btn:hover{background:#fff;border-color:var(--or)}
+
+/* ============================================================
+   LIST ROWS (requests, etc.)
+============================================================ */
+.list-row{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:1px solid var(--bdr);border-radius:12px;margin-bottom:9px;transition:.15s}
+.list-row:hover{border-color:#d0d0d0}
+.lr-main{flex:1;min-width:0}
+.lr-title{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr-sub{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+
+/* Status badges */
+.status{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;text-transform:capitalize;white-space:nowrap}
+.status.pending{background:var(--goldl);color:var(--gold)}
+.status.approved{background:var(--grl);color:var(--gr)}
+.status.rejected{background:var(--redl);color:var(--red)}
+
+/* ============================================================
+   MODALS
+============================================================ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:20px;padding:26px;max-width:540px;width:100%;max-height:92vh;overflow-y:auto;position:relative}
+.modal h3{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:14px}
+.modal-close{position:absolute;top:16px;right:18px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1}
+.modal-close:hover{color:#1a1a1a}
+
+/* ============================================================
+   TABS
+============================================================ */
+.tab-bar{display:flex;gap:3px;background:#f0ede8;padding:4px;border-radius:10px;width:fit-content;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:7px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:.15s}
+.tab.on{background:#fff;color:#1a1a1a;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+/* ============================================================
+   SEARCH BAR
+============================================================ */
+.search-bar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.search-bar input{flex:1;min-width:180px;padding:9px 13px;border:1.5px solid var(--bdr);border-radius:10px;font-size:14px;outline:none;transition:.15s}
+.search-bar input:focus{border-color:var(--or)}
+.filter-btn{padding:9px 14px;border-radius:10px;font-size:13px;font-weight:500;border:1.5px solid var(--bdr);background:#fff;cursor:pointer;transition:.15s}
+.filter-btn.on{border-color:var(--or);background:var(--orl);color:var(--or)}
+
+/* ============================================================
+   SCORE BAR
+============================================================ */
+.score-bar-track{background:#f0ede8;border-radius:99px;height:7px;overflow:hidden;margin-top:6px}
+.score-bar-fill{height:7px;border-radius:99px;background:linear-gradient(90deg,var(--or),var(--gr));transition:width 1s ease}
+
+/* ============================================================
+   SPINNER / LOADING
+============================================================ */
+.spinner{width:36px;height:36px;border:3px solid #f0ede8;border-top-color:var(--or);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-box{text-align:center;padding:50px 20px}
+.loading-box p{font-size:14px;color:var(--muted);margin-top:12px}
+
+/* ============================================================
+   EMPTY STATE
+============================================================ */
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty .ei{font-size:48px;margin-bottom:12px}
+.empty p{font-size:15px}
+
+/* ============================================================
+   MISC UTILITIES
+============================================================ */
+.flex-between{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.mt8{margin-top:8px} .mt16{margin-top:16px} .mt24{margin-top:24px}
+.text-or{color:var(--or)} .text-gr{color:var(--gr)}
+
+/* Tables */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 11px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--bdr);white-space:nowrap}
+td{padding:11px 11px;border-bottom:1px solid #f5f5f5;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+
+/* ============================================================
+   HERO (landing page)
+============================================================ */
+.hero{text-align:center;padding:60px 20px 40px;background:linear-gradient(180deg,#fff 0%,var(--bg) 100%)}
+.hero h1{font-family:'Playfair Display',serif;font-size:42px;font-weight:700;line-height:1.15;margin-bottom:14px}
+.hero p{font-size:16px;color:var(--muted);font-weight:300;max-width:520px;margin:0 auto 26px}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-stats{display:flex;gap:32px;justify-content:center;margin-top:40px;flex-wrap:wrap}
+.hero-stat .hs-val{font-size:28px;font-weight:600;color:var(--or)}
+.hero-stat .hs-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:10px}
+
+@media(max-width:540px){
+  .pets-grid{grid-template-columns:1fr}
+  .field-row{grid-template-columns:1fr}
+  .hero h1{font-size:28px}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .nav-btn{padding:6px 10px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVBAR
+============================================================ -->
+<nav class="navbar" id="navbar" style="display:none">
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="navigate('home')">🐾 PawMatch</div>
+    <div class="nav-links" id="nav-links"></div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     PAGE: HOME / LANDING
+============================================================ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div style="display:inline-block;background:var(--orl);color:var(--or);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:16px">
+      AI-Powered Matching System
+    </div>
+    <h1>Find Your Perfect<br>Furry Companion 🐾</h1>
+    <p>Our intelligent recommendation engine matches you with pets based on your lifestyle, location, and preferences — making adoption smarter and faster.</p>
+    <div class="hero-btns">
+      <button class="btn btn-primary" style="padding:13px 30px;font-size:15px" onclick="navigate('register')">Get Started Free</button>
+      <button class="btn btn-outline" style="padding:13px 30px;font-size:15px" onclick="navigate('login')">Sign In</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hs-val">10+</div><div class="hs-lbl">Pets Available</div></div>
+      <div class="hero-stat"><div class="hs-val">AI</div><div class="hs-lbl">Smart Matching</div></div>
+      <div class="hero-stat"><div class="hs-val">100%</div><div class="hs-lbl">Responsible</div></div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="feature-grid">
+      <div class="card" style="text-align:center">
+        <div style="font-size:34px;margin-bottom:10px">🤖</div>
+        <div style="font-weight:600;margin-bottom:6px">AI Matching</div>
+        <div style="font-size:13px;color:var(--muted);font-weight:300">Machine learning calculates a compatibility score between you and each pet based on 6 lifestyle features.</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:34px;margin-bottom:10px">📍</div>
+        <div style="font-weight:600;margin-bottom:6px">Location-Based</div>
+        <div style="font-size:13px;color:var(--muted);font-weight:300">Pets are matched to your area in Hyderabad — reducing travel and making meet-and-greet easy.</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:34px;margin-bottom:10px">✅</div>
+        <div style="font-weight:600;margin-bottom:6px">Verified Profiles</div>
+        <div style="font-size:13px;color:var(--muted);font-weight:300">Each pet has a detailed profile with breed, health condition, vaccination status, and availability.</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:34px;margin-bottom:10px">💌</div>
+        <div style="font-weight:600;margin-bottom:6px">Easy Adoption</div>
+        <div style="font-size:13px;color:var(--muted);font-weight:300">Submit an adoption request in one click and track its status in real time.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: REGISTER
+============================================================ -->
+<div class="page" id="page-register">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="big-emoji">🐾</div>
+        <h1>Create Account</h1>
+        <p>Join PawMatch to find your perfect pet</p>
+      </div>
+      <div class="err" id="reg-err"></div>
+      <div class="field"><label>Full Name *</label><input id="reg-name" type="text" placeholder="Your full name"/></div>
+      <div class="field"><label>Email Address *</label><input id="reg-email" type="email" placeholder="you@email.com"/></div>
+      <div class="field"><label>Password * (min 6 characters)</label><input id="reg-pass" type="password" placeholder="Create a password"/></div>
+      <div class="field-row">
+        <div class="field"><label>Phone</label><input id="reg-phone" type="tel" placeholder="9876543210"/></div>
+        <div class="field"><label>City / Area</label><input id="reg-city" type="text" placeholder="Banjara Hills"/></div>
+      </div>
+      <div class="field">
+        <label>Your Activity Level</label>
+        <div class="seg-wrap" id="seg-reg-activity">
+          <button class="seg-btn" data-v="low">🛋️ Relaxed</button>
+          <button class="seg-btn on" data-v="medium">🚶 Moderate</button>
+          <button class="seg-btn" data-v="high">🏃 Active</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Living Space</label>
+        <div class="seg-wrap" id="seg-reg-space">
+          <button class="seg-btn" data-v="small">🏠 Apartment</button>
+          <button class="seg-btn on" data-v="medium">🏡 House</button>
+          <button class="seg-btn" data-v="large">🏚️ Bungalow</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full mt16" onclick="doRegister()">Create Account</button>
+      <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:14px">
+        Already have an account? <a onclick="navigate('login')" style="color:var(--or);cursor:pointer;font-weight:500">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: LOGIN
+============================================================ -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="big-emoji">🐾</div>
+        <h1>Welcome Back</h1>
+        <p>Sign in to your PawMatch account</p>
+      </div>
+      <div class="err" id="login-err"></div>
+      <div class="field"><label>Email Address</label><input id="login-email" type="email" placeholder="you@email.com"/></div>
+      <div class="field"><label>Password</label><input id="login-pass" type="password" placeholder="Your password"/></div>
+      <button class="btn btn-primary btn-full mt16" onclick="doLogin()">Sign In</button>
+      <div style="text-align:center;margin:14px 0;font-size:12px;color:var(--muted)">— or try demo —</div>
+      <button class="btn btn-outline btn-full" onclick="quickFill('admin@pawmatch.com','Admin@123')">🛡️ Login as Admin (Demo)</button>
+      <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:14px">
+        No account? <a onclick="navigate('register')" style="color:var(--or);cursor:pointer;font-weight:500">Register free</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: USER — BROWSE / RECOMMENDATIONS
+============================================================ -->
+<div class="page" id="page-browse">
+  <div class="container">
+    <div class="page-hdr">
+      <div class="badge-pill">Find Your Match</div>
+      <h2>Browse Pets</h2>
+      <p>AI-matched recommendations based on your profile, or browse all pets</p>
+    </div>
+    <div class="tab-bar">
+      <button class="tab on" onclick="switchBrowseTab('recommend',this)">⭐ Recommended for Me</button>
+      <button class="tab" onclick="switchBrowseTab('all',this)">🐾 All Pets</button>
+    </div>
+    <div class="search-bar" id="browse-filters" style="display:none">
+      <input type="text" id="pet-search" placeholder="Search by name, breed, location…" oninput="filterPets()"/>
+      <button class="filter-btn on" data-t="all" onclick="setTypeFilter('all',this)">All</button>
+      <button class="filter-btn" data-t="dog" onclick="setTypeFilter('dog',this)">🐕 Dogs</button>
+      <button class="filter-btn" data-t="cat" onclick="setTypeFilter('cat',this)">🐱 Cats</button>
+    </div>
+    <div id="browse-content">
+      <div class="loading-box"><div class="spinner"></div><p>Loading…</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: USER — MY REQUESTS
+============================================================ -->
+<div class="page" id="page-requests">
+  <div class="container">
+    <div class="page-hdr">
+      <div class="badge-pill">My Adoptions</div>
+      <h2>My Requests</h2>
+      <p>Track the status of your adoption applications</p>
+    </div>
+    <div id="requests-content">
+      <div class="loading-box"><div class="spinner"></div><p>Loading…</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: USER — FAVORITES
+============================================================ -->
+<div class="page" id="page-favorites">
+  <div class="container">
+    <div class="page-hdr">
+      <div class="badge-pill">Saved</div>
+      <h2>My Favorites</h2>
+      <p>Pets you have saved for later</p>
+    </div>
+    <div id="favs-content">
+      <div class="loading-box"><div class="spinner"></div><p>Loading…</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: USER — PROFILE
+============================================================ -->
+<div class="page" id="page-profile">
+  <div class="container" style="max-width:500px">
+    <div class="page-hdr">
+      <div class="badge-pill">Account</div>
+      <h2>My Profile</h2>
+      <p>Update your preferences to improve recommendations</p>
+    </div>
+    <div class="card">
+      <div class="succ" id="profile-succ"></div>
+      <div class="err"  id="profile-err"></div>
+      <div class="field"><label>Full Name</label><input id="p-name" type="text"/></div>
+      <div class="field"><label>Phone</label><input id="p-phone" type="tel"/></div>
+      <div class="field"><label>City / Area</label><input id="p-city" type="text"/></div>
+      <div class="field">
+        <label>Activity Level</label>
+        <div class="seg-wrap" id="seg-p-activity">
+          <button class="seg-btn" data-v="low">🛋️ Relaxed</button>
+          <button class="seg-btn" data-v="medium">🚶 Moderate</button>
+          <button class="seg-btn" data-v="high">🏃 Active</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Living Space</label>
+        <div class="seg-wrap" id="seg-p-space">
+          <button class="seg-btn" data-v="small">🏠 Apartment</button>
+          <button class="seg-btn" data-v="medium">🏡 House</button>
+          <button class="seg-btn" data-v="large">🏚️ Bungalow</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full mt8" onclick="saveProfile()">Save Changes</button>
+    </div>
+    <div class="mt16" style="text-align:center">
+      <button class="btn btn-outline btn-sm" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: ADMIN — DASHBOARD
+============================================================ -->
+<div class="page" id="page-admin-dashboard">
+  <div class="wide">
+    <div class="page-hdr">
+      <div class="badge-pill badge-admin">Admin Panel</div>
+      <h2>Dashboard Overview</h2>
+      <p>Manage pets, users, and adoption requests</p>
+    </div>
+    <div class="stat-grid" id="admin-stats">
+      <div class="loading-box" style="grid-column:1/-1;padding:20px"><div class="spinner"></div></div>
+    </div>
+    <div class="flex-between" style="margin-bottom:14px">
+      <h3 style="font-family:'Playfair Display',serif;font-size:18px">Recent Adoption Requests</h3>
+      <button class="btn btn-outline btn-sm" onclick="navigate('admin-requests')">View All →</button>
+    </div>
+    <div id="admin-recent"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: ADMIN — PETS
+============================================================ -->
+<div class="page" id="page-admin-pets">
+  <div class="wide">
+    <div class="page-hdr flex-between" style="padding:28px 0 18px">
+      <div>
+        <div class="badge-pill badge-admin">Manage</div>
+        <h2>Pets Database</h2>
+      </div>
+      <button class="btn btn-primary" onclick="openPetForm()">+ Add New Pet</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="admin-search" placeholder="Search pets by name, breed, location…" oninput="loadAdminPets()"/>
+    </div>
+    <div id="admin-pets-table">
+      <div class="loading-box"><div class="spinner"></div><p>Loading…</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: ADMIN — REQUESTS
+============================================================ -->
+<div class="page" id="page-admin-requests">
+  <div class="wide">
+    <div class="page-hdr">
+      <div class="badge-pill badge-admin">Adoption</div>
+      <h2>Adoption Requests</h2>
+      <p>Review and action all adoption applications</p>
+    </div>
+    <div class="tab-bar">
+      <button class="tab on" data-s="all"      onclick="setReqFilter('all',this)">All</button>
+      <button class="tab"    data-s="pending"  onclick="setReqFilter('pending',this)">Pending</button>
+      <button class="tab"    data-s="approved" onclick="setReqFilter('approved',this)">Approved</button>
+      <button class="tab"    data-s="rejected" onclick="setReqFilter('rejected',this)">Rejected</button>
+    </div>
+    <div id="admin-requests-table">
+      <div class="loading-box"><div class="spinner"></div><p>Loading…</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: ADMIN — USERS
+============================================================ -->
+<div class="page" id="page-admin-users">
+  <div class="wide">
+    <div class="page-hdr">
+      <div class="badge-pill badge-admin">Users</div>
+      <h2>Registered Users</h2>
+      <p>All users who have signed up on PawMatch</p>
+    </div>
+    <div id="admin-users-table">
+      <div class="loading-box"><div class="spinner"></div><p>Loading…</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: PET DETAIL
+============================================================ -->
+<div class="modal-overlay" id="pet-detail-overlay">
+  <div class="modal" id="pet-detail-content"></div>
+</div>
+
+<!-- ============================================================
+     MODAL: ADD / EDIT PET
+============================================================ -->
+<div class="modal-overlay" id="pet-form-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closePetForm()">✕</button>
+    <h3 id="pet-form-heading">Add New Pet</h3>
+    <div class="err" id="pf-err"></div>
+    <div class="field-row">
+      <div class="field"><label>Pet Code</label><input id="pf-code" placeholder="P011"/></div>
+      <div class="field"><label>Name *</label><input id="pf-name" placeholder="Buddy"/></div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Type *</label>
+        <select id="pf-type"><option value="dog">Dog</option><option value="cat">Cat</option></select>
+      </div>
+      <div class="field"><label>Breed *</label><input id="pf-breed" placeholder="Golden Retriever"/></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Age (years) *</label><input id="pf-age" type="number" min="0" step="0.5" placeholder="2"/></div>
+      <div class="field"><label>Color</label><input id="pf-color" placeholder="Golden"/></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Weight</label><input id="pf-weight" placeholder="28 kg"/></div>
+      <div class="field">
+        <label>Health</label>
+        <select id="pf-health">
+          <option value="Excellent">Excellent</option>
+          <option value="Good">Good</option>
+          <option value="Fair">Fair</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Location</label><input id="pf-location" placeholder="Hyderabad"/></div>
+    <div class="field-row">
+      <div class="field">
+        <label>Activity Level</label>
+        <select id="pf-activity">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Space Needed</label>
+        <select id="pf-space">
+          <option value="small">Small (Apartment)</option>
+          <option value="medium">Medium (House)</option>
+          <option value="large">Large (Bungalow)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Emoji</label><input id="pf-emoji" placeholder="🐕"/></div>
+      <div class="field"><label>Traits (comma separated)</label><input id="pf-traits" placeholder="Friendly,Playful"/></div>
+    </div>
+    <div class="field">
+      <label>Checkboxes</label>
+      <div style="display:flex;gap:18px;margin-top:7px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="pf-vacc"/> Vaccinated</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="pf-neut"/> Neutered</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="pf-avail" checked/> Available</label>
+      </div>
+    </div>
+    <div class="field"><label>Description</label><textarea id="pf-desc" placeholder="Brief description about this pet…"></textarea></div>
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <button class="btn btn-primary" style="flex:1" onclick="savePet()">Save Pet</button>
+      <button class="btn btn-outline" onclick="closePetForm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: ADOPT REQUEST
+============================================================ -->
+<div class="modal-overlay" id="adopt-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAdopt()">✕</button>
+    <h3>Request Adoption</h3>
+    <div id="adopt-pet-info" style="background:var(--bg);border-radius:12px;padding:13px;margin-bottom:14px;font-size:14px;line-height:1.6"></div>
+    <div class="field">
+      <label>Message to our team (optional)</label>
+      <textarea id="adopt-msg" rows="3" placeholder="Tell us a little about yourself and why you'd like to adopt this pet…"></textarea>
+    </div>
+    <div class="err"  id="adopt-err"></div>
+    <div class="succ" id="adopt-succ"></div>
+    <button class="btn btn-green btn-full" id="adopt-submit-btn" onclick="submitAdopt()">Submit Adoption Request</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: ADMIN REVIEW REQUEST
+============================================================ -->
+<div class="modal-overlay" id="review-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeReview()">✕</button>
+    <h3>Review Adoption Request</h3>
+    <div id="review-info" style="font-size:14px;line-height:1.6;margin-bottom:14px;padding:13px;background:var(--bg);border-radius:12px"></div>
+    <div class="field">
+      <label>Admin Note (optional)</label>
+      <textarea id="review-note" rows="3" placeholder="Reason for approval or rejection…"></textarea>
+    </div>
+    <div style="display:flex;gap:9px">
+      <button class="btn btn-green" style="flex:1" onclick="doSetStatus('approved')">✓ Approve</button>
+      <button class="btn btn-red"   style="flex:1" onclick="doSetStatus('rejected')">✗ Reject</button>
+      <button class="btn btn-outline" onclick="closeReview()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT — APPLICATION LOGIC
+============================================================ -->
+<script>
+// ── State ────────────────────────────────────────────────────
+let token       = localStorage.getItem('pm_token');
+let currentUser = JSON.parse(localStorage.getItem('pm_user') || 'null');
+let currentPage = 'home';
+let allPets     = [];   // cached pets for current view
+let allReqs     = [];   // cached admin requests
+let browseTab   = 'recommend';
+let typeFilter  = 'all';
+let reqFilter   = 'all';
+let editingPetId = null;
+let adoptPet    = null;  // { pet, score }
+let reviewReq   = null;  // admin request being reviewed
+let favorites   = new Set();
+
+// ── API helper ───────────────────────────────────────────────
+function api(url, opts = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  return fetch(url, { ...opts, headers: { ...headers, ...(opts.headers || {}) } })
+    .then(r => r.json());
+}
+
+// ── Navigation ───────────────────────────────────────────────
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  window.scrollTo(0, 0);
+  renderNav();
+
+  if (page === 'browse')           loadBrowse();
+  if (page === 'requests')         loadMyRequests();
+  if (page === 'favorites')        loadFavorites();
+  if (page === 'profile')          loadProfile();
+  if (page === 'admin-dashboard')  loadAdminDashboard();
+  if (page === 'admin-pets')       loadAdminPets();
+  if (page === 'admin-requests')   loadAdminRequests();
+  if (page === 'admin-users')      loadAdminUsers();
+}
+
+// ── Navbar ───────────────────────────────────────────────────
+function renderNav() {
+  const navbar = document.getElementById('navbar');
+  const links  = document.getElementById('nav-links');
+  if (!currentUser) { navbar.style.display = 'none'; return; }
+  navbar.style.display = 'block';
+
+  const isAdmin = currentUser.role === 'admin';
+  const navItems = isAdmin
+    ? [['admin-dashboard','Dashboard'],['admin-pets','Pets'],['admin-requests','Requests'],['admin-users','Users']]
+    : [['browse','Find Pets'],['requests','My Requests'],['favorites','Favorites']];
+
+  links.innerHTML = navItems.map(([pg, label]) =>
+    `<button class="nav-btn ${currentPage===pg?'active-link':''}" onclick="navigate('${pg}')">${label}</button>`
+  ).join('') +
+  `<div style="display:flex;align-items:center;gap:6px;margin-left:6px">
+     <div class="avatar-sm">${currentUser.name.charAt(0).toUpperCase()}</div>
+     <button class="nav-btn" onclick="navigate('profile')">${currentUser.name.split(' ')[0]}</button>
+     <button class="nav-btn" onclick="logout()">Sign out</button>
+   </div>`;
+}
+
+// ── Helpers ──────────────────────────────────────────────────
+function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+function fmtDate(d) { return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+function scoreClass(s) { return s >= 75 ? 'sh' : s >= 50 ? 'sm2' : 'sl2'; }
+function scoreLabel(s) { return s >= 75 ? 'GREAT' : s >= 50 ? 'GOOD' : 'OK'; }
+
+// ── Segment buttons ──────────────────────────────────────────
+function initSeg(groupId) {
+  document.querySelectorAll(`#${groupId} .seg-btn`).forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll(`#${groupId} .seg-btn`).forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+    };
+  });
+}
+function getSegVal(groupId) {
+  const b = document.querySelector(`#${groupId} .seg-btn.on`);
+  return b ? b.dataset.v : 'medium';
+}
+function setSegVal(groupId, val) {
+  document.querySelectorAll(`#${groupId} .seg-btn`).forEach(b => {
+    b.classList.toggle('on', b.dataset.v === val);
+  });
+}
+
+// ============================================================
+//  AUTH
+// ============================================================
+function doRegister() {
+  const name           = document.getElementById('reg-name').value.trim();
+  const email          = document.getElementById('reg-email').value.trim();
+  const password       = document.getElementById('reg-pass').value;
+  const phone          = document.getElementById('reg-phone').value.trim();
+  const city           = document.getElementById('reg-city').value.trim();
+  const activity_level = getSegVal('seg-reg-activity');
+  const living_space   = getSegVal('seg-reg-space');
+  const errEl          = document.getElementById('reg-err');
+  errEl.className = 'err';
+
+  if (!name || !email || !password) {
+    errEl.textContent = 'Please fill in all required fields.';
+    errEl.className = 'err show'; return;
+  }
+  api('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ name, email, password, phone, city, activity_level, living_space })
+  }).then(data => {
+    if (data.error) { errEl.textContent = data.error; errEl.className = 'err show'; return; }
+    setAuth(data.token, data.user);
+  });
+}
+
+function doLogin() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-pass').value;
+  const errEl    = document.getElementById('login-err');
+  errEl.className = 'err';
+
+  api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
+    .then(data => {
+      if (data.error) { errEl.textContent = data.error; errEl.className = 'err show'; return; }
+      setAuth(data.token, data.user);
+    });
+}
+
+function quickFill(email, pass) {
+  document.getElementById('login-email').value = email;
+  document.getElementById('login-pass').value  = pass;
+  doLogin();
+}
+
+function setAuth(tok, user) {
+  token = tok; currentUser = user;
+  localStorage.setItem('pm_token', tok);
+  localStorage.setItem('pm_user', JSON.stringify(user));
+  if (user.role === 'admin') navigate('admin-dashboard');
+  else navigate('browse');
+}
+
+function logout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('pm_token');
+  localStorage.removeItem('pm_user');
+  document.getElementById('navbar').style.display = 'none';
+  navigate('home');
+}
+
+// ============================================================
+//  PROFILE
+// ============================================================
+function loadProfile() {
+  api('/api/auth/me').then(u => {
+    document.getElementById('p-name').value  = u.name  || '';
+    document.getElementById('p-phone').value = u.phone || '';
+    document.getElementById('p-city').value  = u.city  || '';
+    setSegVal('seg-p-activity', u.activity_level || 'medium');
+    setSegVal('seg-p-space',    u.living_space   || 'medium');
+    initSeg('seg-p-activity');
+    initSeg('seg-p-space');
+  });
+}
+
+function saveProfile() {
+  const body = {
+    name:           document.getElementById('p-name').value.trim(),
+    phone:          document.getElementById('p-phone').value.trim(),
+    city:           document.getElementById('p-city').value.trim(),
+    activity_level: getSegVal('seg-p-activity'),
+    living_space:   getSegVal('seg-p-space'),
+  };
+  api('/api/auth/me', { method: 'PUT', body: JSON.stringify(body) }).then(d => {
+    if (d.error) {
+      const e = document.getElementById('profile-err');
+      e.textContent = d.error; e.className = 'err show'; return;
+    }
+    if (d.user) { currentUser = { ...currentUser, ...d.user }; localStorage.setItem('pm_user', JSON.stringify(currentUser)); }
+    currentUser.name = body.name;
+    localStorage.setItem('pm_user', JSON.stringify(currentUser));
+    const s = document.getElementById('profile-succ');
+    s.textContent = '✅ Profile updated successfully!'; s.className = 'succ show';
+    setTimeout(() => s.className = 'succ', 3000);
+    renderNav();
+  });
+}
+
+// ============================================================
+//  BROWSE / RECOMMENDATIONS
+// ============================================================
+function switchBrowseTab(tab, el) {
+  browseTab = tab;
+  document.querySelectorAll('.tab-bar .tab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('browse-filters').style.display = tab === 'all' ? 'flex' : 'none';
+  loadBrowse();
+}
+
+function setTypeFilter(type, el) {
+  typeFilter = type;
+  document.querySelectorAll('#browse-filters .filter-btn').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  renderPets(allPets);
+}
+
+function filterPets() { renderPets(allPets); }
+
+function loadBrowse() {
+  const content = document.getElementById('browse-content');
+  content.innerHTML = `<div class="loading-box"><div class="spinner"></div><p>${browseTab==='recommend'?'Computing AI recommendations…':'Loading pets…'}</p></div>`;
+
+  const petPromise = browseTab === 'recommend'
+    ? api('/api/pets/recommend/me')
+    : api('/api/pets?available=true');
+
+  Promise.all([petPromise, api('/api/favorites')])
+    .then(([pets, favs]) => {
+      favorites = new Set(favs.map(f => f.id));
+      allPets = pets;
+      renderPets(pets);
+    });
+}
+
+function renderPets(pets) {
+  const q        = (document.getElementById('pet-search')?.value || '').toLowerCase();
+  let filtered   = pets;
+  if (q) filtered = filtered.filter(p => (p.name + p.breed + p.location).toLowerCase().includes(q));
+  if (typeFilter !== 'all') filtered = filtered.filter(p => p.type === typeFilter);
+
+  const content    = document.getElementById('browse-content');
+  const showScore  = browseTab === 'recommend';
+
+  if (!filtered.length) {
+    content.innerHTML = `<div class="empty"><div class="ei">🔍</div><p>No pets found. Try adjusting your filters.</p></div>`;
+    return;
+  }
+  content.innerHTML = `<div class="pets-grid">${filtered.map(p => petCardHTML(p, showScore)).join('')}</div>`;
+}
+
+function petCardHTML(p, showScore = false) {
+  const isFav = favorites.has(p.id);
+  return `
+  <div class="pet-card" onclick="openPetDetail(${p.id},${p.score||0})">
+    ${showScore && p.score ? `<div class="score-badge ${scoreClass(p.score)}"><div class="sn">${p.score}</div><div class="sl">${scoreLabel(p.score)}</div></div>` : ''}
+    <button class="fav-btn" onclick="toggleFav(event,${p.id})" title="${isFav?'Remove favorite':'Save favorite'}">${isFav?'❤️':'🤍'}</button>
+    <div class="pet-avatar-lg" style="background:${p.bg_color||'#fff8e8'}">${p.emoji||'🐾'}</div>
+    <div class="pet-body">
+      <div class="pet-name">${p.name}</div>
+      <div class="pet-breed">${p.breed} · ${p.age} yr · ${p.location}</div>
+      <div class="tags">
+        ${p.vaccinated ? '<span class="tag v">✓ Vaccinated</span>' : '<span class="tag na">Not vaccinated</span>'}
+        ${p.available  ? '<span class="tag av">Available</span>'   : '<span class="tag na">Pending</span>'}
+        <span class="tag">${p.health}</span>
+        <span class="tag">${cap(p.activity_level)} activity</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Pet Detail Modal ─────────────────────────────────────────
+function openPetDetail(petId, score = 0) {
+  api(`/api/pets/${petId}`).then(p => {
+    adoptPet = { pet: p, score };
+    const traits      = (p.traits || '').split(',').filter(Boolean);
+    const scoreColor  = score >= 75 ? 'var(--gr)' : score >= 50 ? 'var(--or)' : '#888';
+    const canAdopt    = currentUser && currentUser.role !== 'admin' && p.available;
+
+    document.getElementById('pet-detail-content').innerHTML = `
+      <button class="modal-close" onclick="closePetDetail()">✕</button>
+      <div style="text-align:center;margin-bottom:18px">
+        <div style="font-size:70px;background:${p.bg_color||'#fff8e8'};border-radius:16px;padding:10px;display:inline-block;margin-bottom:10px">${p.emoji||'🐾'}</div>
+        <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:600">${p.name}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px">${p.breed} · ${p.color||''} · ${p.age} years old</div>
+      </div>
+      ${score ? `
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px">
+          <span>AI Match Score</span><span style="font-weight:600;color:${scoreColor}">${score}/99</span>
+        </div>
+        <div class="score-bar-track"><div class="score-bar-fill" id="sbf" style="width:0%"></div></div>
+      </div>` : ''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px">
+        ${[['Pet ID',p.pet_code],['Location',p.location],['Weight',p.weight],['Health',p.health],
+           ['Activity',cap(p.activity_level)],['Space Needed',cap(p.space_needed)],
+           ['Vaccinated',p.vaccinated?'✅ Yes':'❌ No'],['Neutered',p.neutered?'✅ Yes':'❌ No']]
+          .map(([l,v]) => `<div style="background:var(--bg);border-radius:9px;padding:9px 11px">
+            <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">${l}</div>
+            <div style="font-size:14px;font-weight:500">${v||'—'}</div>
+          </div>`).join('')}
+      </div>
+      ${traits.length ? `<div style="margin-bottom:12px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">Personality</div>
+        <div class="tags">${traits.map(t=>`<span class="tag" style="font-size:12px;padding:4px 10px">${t}</span>`).join('')}</div>
+      </div>` : ''}
+      ${p.description ? `<div style="font-size:14px;color:#3a3a3a;line-height:1.7;font-weight:300;margin-bottom:16px">${p.description}</div>` : ''}
+      ${canAdopt
+        ? `<button class="btn btn-green btn-full" onclick="openAdopt()">Request Adoption</button>`
+        : !p.available
+          ? `<div style="text-align:center;padding:11px;background:var(--goldl);color:var(--gold);border-radius:10px;font-size:13px;font-weight:500">Pending Adoption — Join Waitlist</div>`
+          : ''}
+    `;
+    document.getElementById('pet-detail-overlay').classList.add('show');
+    if (score) setTimeout(() => { const f = document.getElementById('sbf'); if(f) f.style.width = score + '%'; }, 100);
+  });
+}
+
+function closePetDetail() { document.getElementById('pet-detail-overlay').classList.remove('show'); }
+
+// ── Favorites ────────────────────────────────────────────────
+function toggleFav(e, petId) {
+  e.stopPropagation();
+  if (favorites.has(petId)) {
+    api(`/api/favorites/${petId}`, { method: 'DELETE' }).then(() => {
+      favorites.delete(petId);
+      if (currentPage === 'browse')    loadBrowse();
+      if (currentPage === 'favorites') loadFavorites();
+    });
+  } else {
+    api(`/api/favorites/${petId}`, { method: 'POST' }).then(() => {
+      favorites.add(petId);
+      if (currentPage === 'browse') loadBrowse();
+    });
+  }
+}
+
+function loadFavorites() {
+  api('/api/favorites').then(pets => {
+    favorites = new Set(pets.map(p => p.id));
+    const el = document.getElementById('favs-content');
+    if (!pets.length) {
+      el.innerHTML = `<div class="empty"><div class="ei">🤍</div><p>No favorites yet.<br>Browse pets and tap the heart icon!</p></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="pets-grid">${pets.map(p => petCardHTML(p, false)).join('')}</div>`;
+  });
+}
+
+// ── My Requests ──────────────────────────────────────────────
+function loadMyRequests() {
+  api('/api/requests/mine').then(rows => {
+    const el = document.getElementById('requests-content');
+    if (!rows.length) {
+      el.innerHTML = `<div class="empty"><div class="ei">📋</div><p>No adoption requests yet.<br><a onclick="navigate('browse')" style="color:var(--or);cursor:pointer">Browse pets</a> to get started.</p></div>`;
+      return;
+    }
+    el.innerHTML = rows.map(r => `
+      <div class="list-row">
+        <div style="font-size:32px">${r.emoji||'🐾'}</div>
+        <div class="lr-main">
+          <div class="lr-title">${r.pet_name} — ${r.breed}</div>
+          <div class="lr-sub">📍 ${r.pet_location} · Requested on ${fmtDate(r.created_at)} · Match: ${r.match_score}/99</div>
+          ${r.admin_note ? `<div style="font-size:12px;color:var(--muted);margin-top:3px;font-style:italic">Admin note: ${r.admin_note}</div>` : ''}
+        </div>
+        <span class="status ${r.status}">${r.status}</span>
+      </div>`).join('');
+  });
+}
+
+// ── Adopt Modal ──────────────────────────────────────────────
+function openAdopt() {
+  if (!adoptPet) return;
+  const p = adoptPet.pet;
+  document.getElementById('adopt-pet-info').innerHTML =
+    `<strong>${p.emoji} ${p.name}</strong> — ${p.breed}<br><span style="color:var(--muted)">📍 ${p.location} · AI Match Score: ${adoptPet.score}/99</span>`;
+  document.getElementById('adopt-msg').value  = '';
+  document.getElementById('adopt-err').className  = 'err';
+  document.getElementById('adopt-succ').className = 'succ';
+  document.getElementById('adopt-submit-btn').disabled = false;
+  document.getElementById('adopt-overlay').classList.add('show');
+}
+
+function closeAdopt() { document.getElementById('adopt-overlay').classList.remove('show'); }
+
+function submitAdopt() {
+  document.getElementById('adopt-submit-btn').disabled = true;
+  api('/api/requests', {
+    method: 'POST',
+    body: JSON.stringify({ pet_id: adoptPet.pet.id, message: document.getElementById('adopt-msg').value, match_score: adoptPet.score })
+  }).then(d => {
+    if (d.error) {
+      const e = document.getElementById('adopt-err'); e.textContent = d.error; e.className = 'err show';
+      document.getElementById('adopt-submit-btn').disabled = false; return;
+    }
+    const s = document.getElementById('adopt-succ');
+    s.textContent = '✅ Request submitted! Ref: ADO-' + Date.now().toString().slice(-6);
+    s.className = 'succ show';
+    setTimeout(() => closeAdopt(), 3000);
+  });
+}
+
+// ============================================================
+//  ADMIN — DASHBOARD
+// ============================================================
+function loadAdminDashboard() {
+  api('/api/admin/stats').then(s => {
+    document.getElementById('admin-stats').innerHTML = `
+      <div class="stat-card"><div class="stat-label">Total Pets</div><div class="stat-val">${s.totalPets}</div><div class="stat-sub">${s.dogCount} dogs · ${s.catCount} cats</div></div>
+      <div class="stat-card"><div class="stat-label">Available</div><div class="stat-val text-gr">${s.availablePets}</div><div class="stat-sub">Ready for adoption</div></div>
+      <div class="stat-card"><div class="stat-label">Registered Users</div><div class="stat-val">${s.totalUsers}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Requests</div><div class="stat-val">${s.totalRequests}</div></div>
+      <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-val" style="color:var(--gold)">${s.pending}</div></div>
+      <div class="stat-card"><div class="stat-label">Approved</div><div class="stat-val text-gr">${s.approved}</div></div>
+      <div class="stat-card"><div class="stat-label">Rejected</div><div class="stat-val" style="color:var(--red)">${s.rejected}</div></div>
+    `;
+  });
+  api('/api/requests').then(rows => {
+    const el = document.getElementById('admin-recent');
+    const recent = rows.slice(0, 6);
+    if (!recent.length) { el.innerHTML = `<div class="empty"><p>No requests yet.</p></div>`; return; }
+    el.innerHTML = recent.map(r => `
+      <div class="list-row">
+        <div style="font-size:28px">${r.emoji||'🐾'}</div>
+        <div class="lr-main">
+          <div class="lr-title">${r.user_name} → ${r.pet_name}</div>
+          <div class="lr-sub">${r.user_email} · ${fmtDate(r.created_at)} · Score: ${r.match_score}/99</div>
+        </div>
+        <span class="status ${r.status}">${r.status}</span>
+      </div>`).join('');
+  });
+}
+
+// ============================================================
+//  ADMIN — PETS TABLE
+// ============================================================
+function loadAdminPets() {
+  const q = (document.getElementById('admin-search')?.value || '').toLowerCase();
+  api('/api/pets').then(pets => {
+    allPets = pets;
+    const filtered = q ? pets.filter(p => (p.name + p.breed + p.location).toLowerCase().includes(q)) : pets;
+    document.getElementById('admin-pets-table').innerHTML = filtered.length ? `
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th>Name</th><th>Type</th><th>Breed</th><th>Age</th><th>Location</th><th>Status</th><th>Health</th><th>Actions</th></tr></thead>
+        <tbody>${filtered.map(p => `<tr>
+          <td style="font-size:24px">${p.emoji||'🐾'}</td>
+          <td><strong>${p.name}</strong><br><span style="font-size:11px;color:var(--muted)">${p.pet_code||''}</span></td>
+          <td>${cap(p.type)}</td><td>${p.breed}</td><td>${p.age} yr</td><td>${p.location}</td>
+          <td><span class="status ${p.available?'approved':'rejected'}">${p.available?'Available':'Unavailable'}</span></td>
+          <td>${p.health}</td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-outline btn-sm" onclick="openPetForm(${p.id})">Edit</button>
+            <button class="btn btn-sm" style="background:var(--redl);color:var(--red);border:1px solid #f5c6c6;margin-left:4px" onclick="deletePet(${p.id})">Delete</button>
+          </td>
+        </tr>`).join('')}</tbody>
+      </table></div>` : `<div class="empty"><p>No pets found.</p></div>`;
+  });
+}
+
+// ── Pet Form Modal ───────────────────────────────────────────
+function openPetForm(petId = null) {
+  editingPetId = petId;
+  document.getElementById('pet-form-heading').textContent = petId ? 'Edit Pet' : 'Add New Pet';
+  document.getElementById('pf-err').className = 'err';
+
+  if (petId) {
+    const p = allPets.find(x => x.id === petId);
+    if (p) {
+      document.getElementById('pf-code').value     = p.pet_code || '';
+      document.getElementById('pf-name').value     = p.name || '';
+      document.getElementById('pf-type').value     = p.type || 'dog';
+      document.getElementById('pf-breed').value    = p.breed || '';
+      document.getElementById('pf-age').value      = p.age || '';
+      document.getElementById('pf-color').value    = p.color || '';
+      document.getElementById('pf-weight').value   = p.weight || '';
+      document.getElementById('pf-health').value   = p.health || 'Good';
+      document.getElementById('pf-location').value = p.location || '';
+      document.getElementById('pf-activity').value = p.activity_level || 'medium';
+      document.getElementById('pf-space').value    = p.space_needed || 'medium';
+      document.getElementById('pf-emoji').value    = p.emoji || '🐾';
+      document.getElementById('pf-traits').value   = p.traits || '';
+      document.getElementById('pf-desc').value     = p.description || '';
+      document.getElementById('pf-vacc').checked   = !!p.vaccinated;
+      document.getElementById('pf-neut').checked   = !!p.neutered;
+      document.getElementById('pf-avail').checked  = !!p.available;
+    }
+  } else {
+    ['pf-code','pf-name','pf-breed','pf-age','pf-color','pf-weight','pf-location','pf-emoji','pf-traits','pf-desc'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('pf-vacc').checked  = false;
+    document.getElementById('pf-neut').checked  = false;
+    document.getElementById('pf-avail').checked = true;
+    document.getElementById('pf-health').value  = 'Good';
+    document.getElementById('pf-type').value    = 'dog';
+    document.getElementById('pf-activity').value = 'medium';
+    document.getElementById('pf-space').value    = 'medium';
+  }
+  document.getElementById('pet-form-overlay').classList.add('show');
+}
+
+function closePetForm() { document.getElementById('pet-form-overlay').classList.remove('show'); }
+
+function savePet() {
+  const body = {
+    pet_code:       document.getElementById('pf-code').value.trim(),
+    name:           document.getElementById('pf-name').value.trim(),
+    type:           document.getElementById('pf-type').value,
+    breed:          document.getElementById('pf-breed').value.trim(),
+    age:            parseFloat(document.getElementById('pf-age').value),
+    color:          document.getElementById('pf-color').value.trim(),
+    weight:         document.getElementById('pf-weight').value.trim(),
+    health:         document.getElementById('pf-health').value,
+    location:       document.getElementById('pf-location').value.trim(),
+    activity_level: document.getElementById('pf-activity').value,
+    space_needed:   document.getElementById('pf-space').value,
+    emoji:          document.getElementById('pf-emoji').value.trim() || '🐾',
+    traits:         document.getElementById('pf-traits').value.trim(),
+    description:    document.getElementById('pf-desc').value.trim(),
+    vaccinated:     document.getElementById('pf-vacc').checked,
+    neutered:       document.getElementById('pf-neut').checked,
+    available:      document.getElementById('pf-avail').checked,
+  };
+  const errEl = document.getElementById('pf-err');
+  if (!body.name || !body.breed || !body.age) {
+    errEl.textContent = 'Name, breed and age are required.'; errEl.className = 'err show'; return;
+  }
+  const url    = editingPetId ? `/api/pets/${editingPetId}` : '/api/pets';
+  const method = editingPetId ? 'PUT' : 'POST';
+  api(url, { method, body: JSON.stringify(body) }).then(d => {
+    if (d.error) { errEl.textContent = d.error; errEl.className = 'err show'; return; }
+    closePetForm();
+    loadAdminPets();
+  });
+}
+
+function deletePet(id) {
+  if (!confirm('Delete this pet? This action cannot be undone.')) return;
+  api(`/api/pets/${id}`, { method: 'DELETE' }).then(() => loadAdminPets());
+}
+
+// ============================================================
+//  ADMIN — REQUESTS
+// ============================================================
+function setReqFilter(f, el) {
+  reqFilter = f;
+  document.querySelectorAll('#page-admin-requests .tab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  renderAdminRequests();
+}
+
+function loadAdminRequests() {
+  api('/api/requests').then(rows => {
+    allReqs = rows;
+    renderAdminRequests();
+  });
+}
+
+function renderAdminRequests() {
+  const filtered = reqFilter === 'all' ? allReqs : allReqs.filter(r => r.status === reqFilter);
+  const el       = document.getElementById('admin-requests-table');
+  if (!filtered.length) { el.innerHTML = `<div class="empty"><p>No requests found.</p></div>`; return; }
+  el.innerHTML = `
+    <div class="table-wrap"><table>
+      <thead><tr><th>Pet</th><th>Applicant</th><th>Contact</th><th>Score</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+      <tbody>${filtered.map(r => `<tr>
+        <td><strong>${r.emoji||'🐾'} ${r.pet_name}</strong><br><span style="font-size:11px;color:var(--muted)">${r.breed}</span></td>
+        <td>${r.user_name}</td>
+        <td style="font-size:12px">${r.user_email}<br>${r.user_phone||'—'}</td>
+        <td><strong>${r.match_score}</strong>/99</td>
+        <td><span class="status ${r.status}">${r.status}</span></td>
+        <td style="font-size:12px">${fmtDate(r.created_at)}</td>
+        <td>${r.status === 'pending'
+          ? `<button class="btn btn-primary btn-sm" onclick="openReview(${r.id})">Review</button>`
+          : `<span style="font-size:12px;color:var(--muted)">Done</span>`}
+        </td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+function openReview(reqId) {
+  reviewReq = allReqs.find(r => r.id === reqId);
+  if (!reviewReq) return;
+  document.getElementById('review-info').innerHTML = `
+    <strong>${reviewReq.emoji||'🐾'} ${reviewReq.pet_name}</strong> — ${reviewReq.breed}<br>
+    Applicant: <strong>${reviewReq.user_name}</strong> (${reviewReq.user_email})<br>
+    Match Score: <strong>${reviewReq.match_score}/99</strong>
+    ${reviewReq.message ? `<br>Message: <em>"${reviewReq.message}"</em>` : ''}`;
+  document.getElementById('review-note').value = '';
+  document.getElementById('review-overlay').classList.add('show');
+}
+
+function closeReview() { document.getElementById('review-overlay').classList.remove('show'); }
+
+function doSetStatus(status) {
+  if (!reviewReq) return;
+  api(`/api/requests/${reviewReq.id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ status, admin_note: document.getElementById('review-note').value })
+  }).then(() => {
+    closeReview();
+    loadAdminRequests();
+    loadAdminDashboard();
+  });
+}
+
+// ============================================================
+//  ADMIN — USERS
+// ============================================================
+function loadAdminUsers() {
+  api('/api/admin/users').then(users => {
+    const userList = users.filter(u => u.role === 'user');
+    document.getElementById('admin-users-table').innerHTML = userList.length ? `
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Joined</th></tr></thead>
+        <tbody>${userList.map((u, i) => `<tr>
+          <td style="color:var(--muted)">${i+1}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:9px">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--orl);color:var(--or);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0">${u.name.charAt(0)}</div>
+              ${u.name}
+            </div>
+          </td>
+          <td>${u.email}</td>
+          <td>${u.phone||'—'}</td>
+          <td>${u.city||'—'}</td>
+          <td style="font-size:12px">${fmtDate(u.created_at)}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>` : `<div class="empty"><p>No users registered yet.</p></div>`;
+  });
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+window.addEventListener('load', () => {
+  // Init seg buttons on register page
+  initSeg('seg-reg-activity');
+  initSeg('seg-reg-space');
+
+  // Auto-login if token exists
+  if (token && currentUser) {
+    renderNav();
+    if (currentUser.role === 'admin') navigate('admin-dashboard');
+    else navigate('browse');
+  } else {
+    navigate('home');
+  }
+});
+</script>
+</body>
+</html>

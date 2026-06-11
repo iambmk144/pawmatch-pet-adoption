@@ -1,0 +1,4 @@
+node_modules/
+pawmatch.db
+.env
+*.log

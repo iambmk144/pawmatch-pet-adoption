@@ -1,0 +1,28 @@
+====================================
+ PawMatch — AI Pet Adoption System
+ MCA Final Year Project
+====================================
+
+REQUIREMENTS:
+  Node.js v22 or higher
+  Download: https://nodejs.org/
+
+STEPS TO RUN:
+  1. Open Command Prompt inside the "backend" folder
+  2. Type:  npm install
+  3. Type:  node server.js
+  4. Open browser: http://localhost:3000
+
+LOGIN CREDENTIALS:
+  Admin → admin@pawmatch.com  / Admin@123
+  User  → Register from the app
+
+FOLDER STRUCTURE:
+  backend/
+    server.js      ← Express API (all routes)
+    db.js          ← SQLite database + seed data
+    package.json   ← Dependencies
+  frontend/
+    public/
+      index.html   ← Complete Single Page Application
+====================================
